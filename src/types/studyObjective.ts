@@ -21,9 +21,9 @@ export interface TimepointOption {
 export const AVAILABLE_TIMEPOINTS: TimepointOption[] = [
   { label: 'T-3 (3 jours avant)', value: 'T-3' },
   { label: 'T-7 (1 semaine avant)', value: 'T-7' },
+  { label: 'T0 (Baseline)', value: 'T0' },
   { label: 'T Immediat', value: 'T Immediat' },
   { label: 'T imm', value: 'T imm' },
-  { label: 'T0 (Baseline)', value: 'T0' },
   { label: 'T15min', value: 'T15min' },
   { label: 'T30min', value: 'T30min' },
   { label: '2H', value: 'T2H' },

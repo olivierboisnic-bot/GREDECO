@@ -14,9 +14,9 @@ interface ObjectiveGroup {
 const sortTimepoints = (timepoints: string[]): string[] => {
   const getTimepointValueInMinutes = (timepoint: string): number => {
     const normalizedTimepoint = timepoint.trim().toUpperCase();
-    if (normalizedTimepoint === 'T IMMEDIAT') return -2;
-    if (normalizedTimepoint === 'T IMM') return -1;
     if (normalizedTimepoint === 'T0') return 0;
+    if (normalizedTimepoint === 'T IMMEDIAT') return 0.5;
+    if (normalizedTimepoint === 'T IMM') return 0.75;
 
     // Remove the 'T' prefix and work with uppercase for consistency
     const value = normalizedTimepoint.substring(1);

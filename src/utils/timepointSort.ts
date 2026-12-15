@@ -1,8 +1,8 @@
 export const getTimepointValueInMinutes = (timepoint: string): number => {
   const normalizedTimepoint = timepoint.trim().toUpperCase();
-  if (normalizedTimepoint === 'T IMMEDIAT') return -2;
-  if (normalizedTimepoint === 'T IMM') return -1;
   if (normalizedTimepoint === 'T0') return 0;
+  if (normalizedTimepoint === 'T IMMEDIAT') return 0.5;
+  if (normalizedTimepoint === 'T IMM') return 0.75;
 
   // Negative day timepoints (T-3, T-20): before baseline, keep day order
   const negativeDayMatch = normalizedTimepoint.match(/^T-(\d+)$/);

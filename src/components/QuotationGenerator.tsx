@@ -5,7 +5,7 @@ import { StudyDesign } from '../services/aiQuotationService';
 import ObjectiveManager from './ObjectiveManager';
 import { StudyObjective } from '../types/studyObjective';
 import { generateStableObjectiveId } from '../utils/objectiveId';
-import { sortTimepoints as sortTimepointsChronologically } from '../utils/timepointSort';
+import { sortTimepoints as sortTimepointsChronologically, getTimepointValueInMinutes } from '../utils/timepointSort';
 import { useNotification } from '../hooks/useNotification';
 import { formatCurrency } from '../utils/numberFormat';
 import { computeQuotationTotals, GlobalDiscountType } from '../utils/quotationTotals';
@@ -408,21 +408,9 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
             allTimepoints = Array.from(timepointsSet);
 
             // Sort timepoints chronologically (same logic as ObjectiveManager/preview)
-            const timepointToMinutes = (tp: string): number => {
-              const normalized = tp.trim().toUpperCase();
-              if (normalized === 'T IMMEDIAT') return -2;
-              if (normalized === 'T IMM') return -1;
-              if (normalized === 'T0') return 0;
-              const negativeDayMatch = normalized.match(/^T-(\d+)$/);
-              if (negativeDayMatch) return -parseInt(negativeDayMatch[1]) * 24 * 60 - 0.5;
-              const value = normalized.substring(1);
-              if (value.endsWith('MIN')) return parseInt(value);
-              if (value.match(/^\d+M$/)) return parseInt(value);
-              if (value.endsWith('H')) return parseInt(value) * 60;
-              const num = parseInt(value);
-              return num * 24 * 60;
-            };
-            allTimepoints.sort((a, b) => timepointToMinutes(a) - timepointToMinutes(b));
+            allTimepoints.sort(
+              (a, b) => getTimepointValueInMinutes(a) - getTimepointValueInMinutes(b)
+            );
           }
 
           // Create a stable ID based on the objective name
