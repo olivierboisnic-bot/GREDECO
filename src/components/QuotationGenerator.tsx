@@ -5,6 +5,7 @@ import { StudyDesign } from '../services/aiQuotationService';
 import ObjectiveManager from './ObjectiveManager';
 import { StudyObjective } from '../types/studyObjective';
 import { generateStableObjectiveId } from '../utils/objectiveId';
+import { sortTimepoints as sortTimepointsChronologically } from '../utils/timepointSort';
 import { useNotification } from '../hooks/useNotification';
 import { formatCurrency } from '../utils/numberFormat';
 import { computeQuotationTotals, GlobalDiscountType } from '../utils/quotationTotals';
@@ -1945,11 +1946,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
     const hasTimepoint = currentTimepoints.includes(timepoint);
     const newTimepoints = hasTimepoint
       ? currentTimepoints.filter(tp => tp !== timepoint)
-      : [...currentTimepoints, timepoint].sort((a, b) => {
-          const numA = parseInt(a.substring(1));
-          const numB = parseInt(b.substring(1));
-          return numA - numB;
-        });
+      : sortTimepointsChronologically([...currentTimepoints, timepoint]);
 
     setItemTimepoints({
       ...itemTimepoints,
@@ -2048,11 +2045,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
       return;
     }
 
-    const newTimepoints = [...currentTimepoints, formattedTimepoint].sort((a, b) => {
-      const numA = parseInt(a.substring(1));
-      const numB = parseInt(b.substring(1));
-      return numA - numB;
-    });
+    const newTimepoints = sortTimepointsChronologically([...currentTimepoints, formattedTimepoint]);
 
     setItemTimepoints({
       ...itemTimepoints,

@@ -3,6 +3,7 @@ import { StudyObjective, AVAILABLE_TIMEPOINTS, ServiceInstance } from '../types/
 import { Service } from '../lib/supabase';
 import { useState, useEffect, useRef, type ChangeEvent, type ClipboardEvent } from 'react';
 import { generateStableObjectiveId } from '../utils/objectiveId';
+import { sortTimepoints as sortTimepointsChronologically } from '../utils/timepointSort';
 import { formatCurrency } from '../utils/numberFormat';
 
 interface ObjectiveManagerProps {
@@ -244,41 +245,7 @@ export default function ObjectiveManager({ objectives, services, onObjectivesCha
     onObjectivesChange(updatedObjectives);
   };
 
-  const sortTimepoints = (timepoints: string[]): string[] => {
-    const getTimepointValueInMinutes = (timepoint: string): number => {
-      const normalizedTimepoint = timepoint.trim().toUpperCase();
-      if (normalizedTimepoint === 'T IMMEDIAT') return -2;
-      if (normalizedTimepoint === 'T IMM') return -1;
-      if (normalizedTimepoint === 'T0') return 0;
-
-      // Negative day timepoints (T-3, T-20): before baseline, keep day order
-      const negativeDayMatch = normalizedTimepoint.match(/^T-(\d+)$/);
-      if (negativeDayMatch) {
-        return -parseInt(negativeDayMatch[1]) * 24 * 60 - 0.5;
-      }
-
-      // Remove the 'T' prefix and work with uppercase for consistency
-      const value = normalizedTimepoint.substring(1);
-
-      // Check for minutes (MIN or M)
-      if (value.endsWith('MIN')) {
-        return parseInt(value);
-      }
-      if (value.match(/^\d+M$/)) {
-        return parseInt(value);
-      }
-
-      // Check for hours (H)
-      if (value.endsWith('H')) {
-        return parseInt(value) * 60;
-      }
-
-      // Otherwise, it's days - convert to minutes
-      const num = parseInt(value);
-      return num * 24 * 60;
-    };
-    return timepoints.sort((a, b) => getTimepointValueInMinutes(a) - getTimepointValueInMinutes(b));
-  };
+  const sortTimepoints = (timepoints: string[]): string[] => sortTimepointsChronologically(timepoints);
 
   const toggleTimepoint = (objectiveId: string, timepoint: string) => {
     const objective = objectives.find(obj => obj.id === objectiveId);
@@ -1188,11 +1155,9 @@ export default function ObjectiveManager({ objectives, services, onObjectivesCha
                 const service = services.find(s => s.id === item.service_id);
                 const isRecurring = service?.service_type === 'recurring';
                 const isDragging = draggedItemIndex === itemIndex;
-                const allTimepoints = objectives.flatMap(obj => obj.timepoints).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => {
-                  const numA = parseInt(a.substring(1));
-                  const numB = parseInt(b.substring(1));
-                  return numA - numB;
-                });
+                const allTimepoints = sortTimepointsChronologically(
+                  objectives.flatMap(obj => obj.timepoints).filter((v, i, a) => a.indexOf(v) === i)
+                );
 
                 return (
                   <div
