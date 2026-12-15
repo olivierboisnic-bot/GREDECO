@@ -593,7 +593,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
           console.log('Checking if should save quantity for:', item.objective_name, 'found:', !!objective);
           if (objective) {
             const timepoints = item.objective_timepoints
-              ? item.objective_timepoints.split(',').map((tp: string) => tp.trim())
+              ? sortTimepointsChronologically(item.objective_timepoints.split(',').map((tp: string) => tp.trim()))
               : objective.timepoints || [];
 
             let expectedQuantity = 1;
@@ -799,7 +799,9 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
 
     loadedItems.forEach((item, index) => {
       if (item.objective_timepoints) {
-        const timepoints = item.objective_timepoints.split(',').map((tp: string) => tp.trim());
+        const timepoints = sortTimepointsChronologically(
+          item.objective_timepoints.split(',').map((tp: string) => tp.trim())
+        );
         initialItemTimepoints[index] = timepoints;
 
         // Only mark as manual if timepoints differ from the objective's timepoints
@@ -2445,7 +2447,12 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
         amount_without_tax: item.amount_without_tax || 0,
         subtotal: item.subtotal || 0,
         objective_name: item.objective_name || null,
-        objective_timepoints: itemTimepoints[index] ? itemTimepoints[index].join(', ') : item.objective_timepoints || null,
+        objective_timepoints: (itemTimepoints[index]
+          ? sortTimepointsChronologically(itemTimepoints[index])
+          : item.objective_timepoints
+            ? sortTimepointsChronologically(item.objective_timepoints.split(',').map((tp: string) => tp.trim()))
+            : null
+        )?.join(', ') || null,
         order_index: item.order_index !== undefined ? item.order_index : index,
       };
     });
