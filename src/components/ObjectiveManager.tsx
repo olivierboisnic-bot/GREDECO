@@ -251,6 +251,12 @@ export default function ObjectiveManager({ objectives, services, onObjectivesCha
       if (normalizedTimepoint === 'T IMM') return -1;
       if (normalizedTimepoint === 'T0') return 0;
 
+      // Negative day timepoints (D-3, D-20): before baseline, keep day order
+      const negativeDayMatch = normalizedTimepoint.match(/^D-(\d+)$/);
+      if (negativeDayMatch) {
+        return -parseInt(negativeDayMatch[1]) * 24 * 60 - 0.5;
+      }
+
       // Remove the 'T' prefix and work with uppercase for consistency
       const value = normalizedTimepoint.substring(1);
 
@@ -399,9 +405,9 @@ export default function ObjectiveManager({ objectives, services, onObjectivesCha
     const customValue = customTimepoints[objectiveId]?.trim();
     if (!customValue) return;
 
-    const timepointPattern = /^T\d+(H|min|m)?$/i;
+    const timepointPattern = /^(T\d+(H|MIN|M)?|D-\d+)$/i;
     if (!timepointPattern.test(customValue.toUpperCase())) {
-      alert('Veuillez entrer un format de timepoint valide (ex: T14, T8H, T24H, T30min, T15m)');
+      alert('Veuillez entrer un format de timepoint valide (ex: T14, T8H, T24H, T30min, T15m, D-20)');
       return;
     }
 
@@ -786,7 +792,7 @@ export default function ObjectiveManager({ objectives, services, onObjectivesCha
                       addCustomTimepoint(objective.id);
                     }
                   }}
-                  placeholder="Ajouter un temps personnalisé (ex: T14, T8H, T30min, T15m)"
+                  placeholder="Ajouter un temps personnalisé (ex: T14, T8H, T30min, D-20)"
                   className="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
                 <button
