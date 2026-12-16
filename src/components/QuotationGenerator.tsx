@@ -1380,7 +1380,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
       // Preserve manual edits
       const manualQuantity = manuallyEditedQuantitiesRef.current.get(itemKey);
       const manualPrice = manuallyEditedPricesRef.current.get(itemKey);
-      const manualServiceName = manuallyEditedServiceNames.get(itemKey);
+      const manualServiceName = manuallyEditedServiceNamesRef.current.get(itemKey);
 
       const quantity = manualQuantity !== undefined ? manualQuantity : item.quantity;
       const unitPrice = manualPrice !== undefined ? manualPrice : item.unit_price;
