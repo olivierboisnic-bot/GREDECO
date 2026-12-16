@@ -885,7 +885,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
 
     // Add mandatory services for all studies (skip if we loaded them from a quotation)
     if (!hasLoadedMandatoryServices) {
-      const allStudiesMandatory = services.filter(s => s.type === 'mandatory_all');
+      const allStudiesMandatory = services.filter(s => s.type === 'mandatory_all' && (s.langues || '').toUpperCase().includes(pdfLanguage.toUpperCase()));
       allStudiesMandatory.forEach(service => {
       const itemKey = `${service.id}_mandatory_all`;
 
@@ -965,7 +965,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
 
     // Add mandatory services for clinical trials (skip if we loaded them from a quotation)
     if (!hasLoadedMandatoryServices && isInVivo) {
-      const clinicalMandatory = services.filter(s => s.type === 'mandatory_clinical');
+      const clinicalMandatory = services.filter(s => s.type === 'mandatory_clinical' && (s.langues || '').toUpperCase().includes(pdfLanguage.toUpperCase()));
       clinicalMandatory.forEach(service => {
         if (addedServiceIds.has(service.id)) return;
 
@@ -1037,7 +1037,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
 
     // Add mandatory services for laboratory trials (skip if we loaded them from a quotation)
     if (!hasLoadedMandatoryServices && !isInVivo) {
-      const labMandatory = services.filter(s => s.type === 'mandatory_lab');
+      const labMandatory = services.filter(s => s.type === 'mandatory_lab' && (s.langues || '').toUpperCase().includes(pdfLanguage.toUpperCase()));
       labMandatory.forEach(service => {
         if (addedServiceIds.has(service.id)) return;
 
@@ -1432,7 +1432,7 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
 
     setItemInstanceIds(newItemInstanceIds);
     setMandatoryServices(mandatoryServiceIds);
-  }, [studyDesign, objectives, services, vatRate, numberOfConditions, manualTimepointsByItemKey, loadedItemKeys, removedMandatoryServices, customItemOrder]);
+  }, [studyDesign, objectives, services, vatRate, numberOfConditions, manualTimepointsByItemKey, loadedItemKeys, removedMandatoryServices, customItemOrder, pdfLanguage]);
 
   // Wrapper function - now just passes through to setObjectives
   // We no longer reset hasLoadedQuotation because loadedItemKeys tracks which items to preserve

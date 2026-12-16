@@ -368,8 +368,8 @@ export async function generateQuotationPDF(quotation: Quotation, items: Quotatio
   pdf.text(t.date, margin + 3, yPos + 6);
   pdf.setFont('helvetica', 'normal');
   const date = quotation.quotation_date
-    ? new Date(quotation.quotation_date).toLocaleDateString('fr-FR')
-    : new Date(quotation.created_at).toLocaleDateString('fr-FR');
+    ? new Date(quotation.quotation_date).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR')
+    : new Date(quotation.created_at).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR');
   pdf.text(date, margin + 3, yPos + 11);
 
   pdf.setFont('helvetica', 'bold');

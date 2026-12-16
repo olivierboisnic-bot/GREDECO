@@ -6,6 +6,7 @@ import { generateQuotationPDF } from '../services/pdfGenerator';
 import { downloadQuotationAsExcel } from '../services/excelExporter';
 import { computeQuotationTotals } from '../utils/quotationTotals';
 import { formatCurrency } from '../utils/numberFormat';
+import { getTranslations, type Language } from '../utils/translations';
 
 interface QuotationPreviewProps {
   quotation: Quotation;
@@ -52,6 +53,9 @@ const sortTimepoints = (timepoints: string[]): string[] => {
 
 export default function QuotationPreview({ quotation, items, onClose }: QuotationPreviewProps) {
   const [isExporting, setIsExporting] = React.useState(false);
+  const language = (quotation.language || 'fr') as Language;
+  const t = getTranslations(language);
+  const dateLocale = language === 'en' ? 'en-GB' : 'fr-FR';
 
   const generateFilename = () => {
     const quotationNumber = quotation.quotation_number || 'devis';
@@ -240,16 +244,16 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-blue-50 p-4 rounded">
                   <div className="mb-3">
-                    <p className="text-xs font-semibold text-gray-900 mb-1">Date:</p>
-                    <p className="text-sm text-gray-800">{quotation.quotation_date ? new Date(quotation.quotation_date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : new Date(quotation.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-1">{t.date}</p>
+                    <p className="text-sm text-gray-800">{quotation.quotation_date ? new Date(quotation.quotation_date).toLocaleDateString(dateLocale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : new Date(quotation.created_at).toLocaleDateString(dateLocale, { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
                   </div>
                   <div className="mb-3">
-                    <p className="text-xs font-semibold text-gray-900 mb-1">N° Devis:</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-1">{t.quoteNumber}</p>
                     <p className="text-sm text-gray-800 font-mono">{quotation.quotation_number || 'N/A'}</p>
                   </div>
 
                   <div className="border-t border-blue-200 pt-3 mt-3">
-                    <p className="text-xs font-bold text-gray-900 mb-2">Client:</p>
+                    <p className="text-xs font-bold text-gray-900 mb-2">{t.client}</p>
                     <p className="text-sm text-gray-800 font-semibold">{quotation.customer_name || 'Client'}</p>
                     {quotation.customer_company && quotation.customer_company.trim() && (
                       <p className="text-sm text-gray-800">{quotation.customer_company.trim()}</p>
@@ -265,9 +269,9 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                   </div>
                 </div>
                 <div className="bg-blue-50 p-4 rounded h-full flex flex-col justify-center items-center text-center overflow-hidden">
-                  <p className="text-xs text-gray-600 mb-2">Étude:</p>
+                  <p className="text-xs text-gray-600 mb-2">{t.study}</p>
                   <h2 className="text-sm font-bold text-blue-900 uppercase leading-tight break-words w-full px-2" style={{ wordWrap: 'break-word', overflowWrap: 'break-word', hyphens: 'auto' }}>
-                    {quotation.study_title && quotation.study_title.trim() ? quotation.study_title.trim() : 'ÉTUDE'}
+                    {quotation.study_title && quotation.study_title.trim() ? quotation.study_title.trim() : (language === 'en' ? 'STUDY' : 'ÉTUDE')}
                   </h2>
                 </div>
               </div>
@@ -280,25 +284,25 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
               (quotation.exclusion_criteria && quotation.exclusion_criteria.trim()) ||
               quotation.number_of_volunteers || quotation.number_of_conditions) && (
               <div className="mb-4 bg-blue-100 p-3 rounded-lg border border-blue-300">
-                <h3 className="text-sm font-bold text-blue-900 mb-2 uppercase">Design de l'Étude</h3>
+                <h3 className="text-sm font-bold text-blue-900 mb-2 uppercase">{t.studyDesign}</h3>
 
                 {quotation.product_description && quotation.product_description.trim() && (
                   <div className="mb-2">
-                    <p className="text-xs font-semibold text-gray-900 mb-0.5">Produit:</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-0.5">{t.product}</p>
                     <p className="text-xs text-gray-800">{quotation.product_description.trim()}</p>
                   </div>
                 )}
 
                 {quotation.study_objectives && quotation.study_objectives.trim() && (
                   <div className="mb-2">
-                    <p className="text-xs font-semibold text-gray-900 mb-0.5">Objectifs de l'Étude:</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-0.5">{t.studyObjectives}</p>
                     <p className="text-xs text-gray-800">{quotation.study_objectives.trim()}</p>
                   </div>
                 )}
 
                 {quotation.methodology && quotation.methodology.trim() && (
                   <div className="mb-2">
-                    <p className="text-xs font-semibold text-gray-900 mb-0.5">Méthodologie:</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-0.5">{t.methodology}</p>
                     <p className="text-xs text-gray-800 whitespace-pre-line">{quotation.methodology.trim()}</p>
                   </div>
                 )}
@@ -306,7 +310,7 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                 {quotation.number_of_volunteers && quotation.number_of_volunteers > 0 && (
                   <div className="mb-2">
                     <p className="text-xs font-semibold text-gray-900 mb-0.5">
-                      {quotation.study_type === 'ex_vivo' ? 'Nombre de Peau/Fibroblaste:' : 'Nombre de Panélistes:'}
+                      {quotation.study_type === 'ex_vivo' ? t.numberOfSkinFibroblast : t.numberOfPanelists}
                     </p>
                     <p className="text-xs text-gray-800">{quotation.number_of_volunteers}</p>
                   </div>
@@ -314,28 +318,28 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
 
                 {quotation.study_type === 'ex_vivo' && quotation.number_of_conditions && quotation.number_of_conditions > 0 && (
                   <div className="mb-2">
-                    <p className="text-xs font-semibold text-gray-900 mb-0.5">Nombre de Conditions:</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-0.5">{t.numberOfConditions}</p>
                     <p className="text-xs text-gray-800">{quotation.number_of_conditions}</p>
                   </div>
                 )}
 
                 {quotation.inclusion_criteria && quotation.inclusion_criteria.trim() && (
                   <div className="mb-2">
-                    <p className="text-xs font-semibold text-gray-900 mb-0.5">Critères d'Inclusion:</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-0.5">{t.inclusionCriteria}</p>
                     <p className="text-xs text-gray-800 whitespace-pre-line">{quotation.inclusion_criteria.trim()}</p>
                   </div>
                 )}
 
                 {quotation.exclusion_criteria && quotation.exclusion_criteria.trim() && (
                   <div className="mb-2">
-                    <p className="text-xs font-semibold text-gray-900 mb-0.5">Critères d'Exclusion:</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-0.5">{t.exclusionCriteria}</p>
                     <p className="text-xs text-gray-800 whitespace-pre-line">{quotation.exclusion_criteria.trim()}</p>
                   </div>
                 )}
 
                 {quotation.skin_types && quotation.skin_types.trim() && (
                   <div className="mb-0">
-                    <p className="text-xs font-semibold text-gray-900 mb-0.5">Types de Peau (Phototypes):</p>
+                    <p className="text-xs font-semibold text-gray-900 mb-0.5">{t.skinTypes}</p>
                     <p className="text-xs text-gray-800">
                       {Array.from(new Set(quotation.skin_types
                         .split(',')
@@ -353,11 +357,11 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
               <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr className="bg-blue-200">
-                    <th className="text-left py-2 px-3 font-semibold border border-gray-300">Description</th>
-                    <th className="text-center py-2 px-3 font-semibold border border-gray-300">Unité</th>
-                    <th className="text-right py-2 px-3 font-semibold border border-gray-300">Prix U HT</th>
-                    <th className="text-right py-2 px-3 font-semibold border border-gray-300">Prix T HT</th>
-                    <th className="text-center py-2 px-3 font-semibold border border-gray-300">TVA</th>
+                    <th className="text-left py-2 px-3 font-semibold border border-gray-300">{t.description}</th>
+                    <th className="text-center py-2 px-3 font-semibold border border-gray-300">{t.unit}</th>
+                    <th className="text-right py-2 px-3 font-semibold border border-gray-300">{t.unitPriceExclTax}</th>
+                    <th className="text-right py-2 px-3 font-semibold border border-gray-300">{t.totalPriceExclTax}</th>
+                    <th className="text-center py-2 px-3 font-semibold border border-gray-300">{t.vat}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -371,13 +375,13 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                     <React.Fragment key={`objective-group-${groupIndex}`}>
                       <tr key={`objective-header-${groupIndex}`} className="bg-blue-100">
                         <td className="py-2 px-3 font-bold border border-gray-300 text-blue-900" colSpan={5}>
-                          OBJECTIF : {group.name.toUpperCase()}
+                          {language === 'en' ? 'OBJECTIVE' : 'OBJECTIF'} : {group.name.toUpperCase()}
                         </td>
                       </tr>
                       {!isRecruitmentObjective && group.timepoints && (
                         <tr key={`objective-timepoints-${groupIndex}`} className="bg-white">
                           <td className="py-1.5 px-3 border border-gray-300 italic text-gray-700" colSpan={5}>
-                            <span className="font-semibold">Temps de mesure/Durée:</span> {group.timepoints}
+                            <span className="font-semibold">{t.measurementTimeDuration}</span> {group.timepoints}
                           </td>
                         </tr>
                       )}
@@ -407,7 +411,7 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                                 {cleanDescription}
                               </td>
                               <td className="py-2 px-3 border border-gray-300 text-center" colSpan={4}>
-                                {item.quantity} produits fournis par le client
+                                {item.quantity} {t.productsProvidedByClient}
                               </td>
                             </tr>
                           );
@@ -445,13 +449,13 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                     <>
                       <tr className="bg-blue-100">
                         <td className="py-2 px-3 font-bold border border-gray-300 text-blue-900" colSpan={5}>
-                          SERVICES OBLIGATOIRES
+                          {t.mandatoryServices}
                         </td>
                       </tr>
                       {!items.some(item => (item.service_name || item.description || '').toLowerCase().includes('indemnisation')) && (
                         <tr className="bg-white">
                           <td className="py-2 px-3 border border-gray-300 break-words">
-                            Indemnisation des panélistes - Fournis par le client
+                            {t.panelistsCompensationProvidedByClient}
                           </td>
                           <td className="py-2 px-3 border border-gray-300 text-center">-</td>
                           <td className="py-2 px-3 border border-gray-300 text-right whitespace-nowrap">-</td>
@@ -573,7 +577,7 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
             <div className="mb-4 bg-blue-50 p-3 rounded border border-blue-200">
               <div className="grid grid-cols-3 gap-4 text-sm">
                 <div className="text-right">
-                  <p className="font-bold text-gray-900">Total HT</p>
+                  <p className="font-bold text-gray-900">{t.totalExclTax}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-gray-900 whitespace-nowrap">{formatCurrency(totals.subtotalHT)}&nbsp;€</p>
@@ -585,7 +589,7 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                   <div className="grid grid-cols-3 gap-4 text-sm mt-1">
                     <div className="text-right">
                       <p className="font-semibold text-red-600">
-                        Remise{quotation.global_discount_type === 'amount' ? '' : ` (${quotation.global_discount_percent}%)`}
+                        {t.discount}{quotation.global_discount_type === 'amount' ? '' : ` (${quotation.global_discount_percent}%)`}
                       </p>
                     </div>
                     <div className="text-right">
@@ -595,7 +599,7 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                   </div>
                   <div className="grid grid-cols-3 gap-4 text-sm mt-1">
                     <div className="text-right">
-                      <p className="font-bold text-gray-900">Total HT après remise</p>
+                      <p className="font-bold text-gray-900">{t.totalAfterDiscount}</p>
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-gray-900 whitespace-nowrap">{formatCurrency(totals.totalHT)}&nbsp;€</p>
@@ -606,7 +610,7 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
               )}
               <div className="grid grid-cols-3 gap-4 text-sm mt-1">
                 <div className="text-right">
-                  <p className="text-gray-700">Total TVA</p>
+                  <p className="text-gray-700">{t.totalVat}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-gray-700 whitespace-nowrap">{formatCurrency(totals.totalVAT)}&nbsp;€</p>
@@ -615,7 +619,7 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
               </div>
               <div className="grid grid-cols-3 gap-4 text-sm mt-2 pt-2 border-t border-blue-200">
                 <div className="text-right">
-                  <p className="font-bold text-blue-700 text-lg">Total TTC</p>
+                  <p className="font-bold text-blue-700 text-lg">{t.totalInclTax}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-blue-700 text-lg whitespace-nowrap">{formatCurrency(totals.totalTTC)}&nbsp;€</p>
@@ -625,13 +629,13 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
             </div>
 
             <div className="mb-3 text-xs italic text-gray-600 bg-gray-50 p-2 rounded">
-              <p>GREDECO a reçu l'agrément en ce qui concerne le crédit d'impôt en faveur de la recherche de 2027 à 2031</p>
+              <p>{t.taxCreditText}</p>
             </div>
 
             <div className="mb-3 grid grid-cols-2 gap-6">
               <div className="bg-gray-50 p-2 rounded border border-gray-300">
-                <p className="text-xs font-bold text-gray-900 mb-1">Bon pour accord</p>
-                <p className="text-xs text-gray-700 mb-1">Signature Investigateur</p>
+                <p className="text-xs font-bold text-gray-900 mb-1">{t.agreementForApproval}</p>
+                <p className="text-xs text-gray-700 mb-1">{t.investigatorSignature}</p>
                 <div className="h-12 mt-1 mb-1 flex items-center">
                   <img
                     src="/signature-sylvie.jpg"
@@ -643,22 +647,22 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
                 <p className="text-xs text-gray-700">Dr Sylvie BOISNIC</p>
               </div>
               <div className="bg-gray-50 p-2 rounded border border-gray-300">
-                <p className="text-xs font-bold text-gray-900 mb-1">Bon pour accord</p>
-                <p className="text-xs text-gray-700 mb-1">Signature promoteur</p>
+                <p className="text-xs font-bold text-gray-900 mb-1">{t.agreementForApproval}</p>
+                <p className="text-xs text-gray-700 mb-1">{t.promoterSignature}</p>
                 <div className="h-12 border-b-2 border-gray-400 mt-1"></div>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-6 text-xs bg-gray-50 p-2 rounded">
               <div>
-                <p className="font-bold text-gray-900 mb-1">Informations bancaires</p>
-                <p className="text-gray-700 text-[10px] leading-tight">Compte Crédit Agricole de Normandie-Seine</p>
+                <p className="font-bold text-gray-900 mb-1">{t.bankingInformation}</p>
+                <p className="text-gray-700 text-[10px] leading-tight">{t.bankAccount}</p>
                 <p className="text-gray-700 text-[10px] leading-tight">N° IBAN: FR76 1830 6002 3236 1380 7752 124</p>
                 <p className="text-gray-700 text-[10px] leading-tight">BIC: AGRIFRPP883</p>
                 <p className="text-gray-700 text-[10px] leading-tight mt-1">SIRET 392 221 230 00023</p>
               </div>
               <div>
-                <p className="font-bold text-gray-900 mb-1">Contact</p>
+                <p className="font-bold text-gray-900 mb-1">{t.contact}</p>
                 <p className="text-gray-700 text-[10px] leading-tight">Dr Sylvie BOISNIC</p>
                 <p className="text-gray-700 text-[10px] leading-tight">45 bd Vincent Auriol</p>
                 <p className="text-gray-700 text-[10px] leading-tight">75013 Paris</p>
@@ -671,92 +675,18 @@ export default function QuotationPreview({ quotation, items, onClose }: Quotatio
 
             <div className="pdf-page bg-white p-[15mm]">
               <div className="bg-blue-100 p-3 rounded-lg border border-blue-300 mb-4">
-                <h2 className="text-sm font-bold text-gray-900 uppercase">Conditions Générales de Vente</h2>
+                <h2 className="text-sm font-bold text-gray-900 uppercase">{t.termsAndConditionsTitle}</h2>
               </div>
 
               <div className="space-y-3 text-xs">
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 1 - Objet</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    Les présentes conditions générales de vente s'appliquent à toutes les prestations de services effectuées par GREDECO. Toute commande implique l'acceptation sans réserve par l'acheteur et son adhésion pleine et entière aux présentes conditions générales de vente qui prévalent sur tout autre document de l'acheteur.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 2 - Prix</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    Les prix des prestations sont ceux en vigueur au jour de la prise de commande. Ils sont libellés en euros et calculés hors taxes. Par voie de conséquence, ils seront majorés du taux de TVA et des frais de transport applicables au jour de la commande. GREDECO s'accorde le droit de modifier ses tarifs à tout moment. Toutefois, elle s'engage à facturer les marchandises commandées aux prix indiqués lors de l'enregistrement de la commande.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 3 - Escompte</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    Aucun escompte ne sera consenti en cas de paiement anticipé.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 4 - Modalités de paiement</h3>
-                  <p className="text-gray-700 leading-relaxed mb-2">
-                    Les modalités de règlement du montant total du devis s'établiront comme suit :
-                  </p>
-                  <p className="text-gray-700 leading-relaxed mb-1">
-                    <span className="font-semibold">Acompte :</span> Un acompte de 50% du montant total du devis sera exigible à la signature du devis, paiement sous quinzaine.
-                  </p>
-                  <p className="text-gray-700 leading-relaxed mb-2">
-                    <span className="font-semibold">Solde :</span> Le solde restant, soit 50% du montant total, sera réglé à 30 jours à compter de la date d'émission du rapport d'étude final.
-                  </p>
-                  <p className="text-gray-700 leading-relaxed mb-1">
-                    <span className="font-semibold">Moyens de Paiement :</span> Les règlements peuvent être effectués :
-                  </p>
-                  <ul className="list-disc pl-5 text-gray-700 space-y-0.5 leading-relaxed">
-                    <li>Soit par chèque</li>
-                    <li>Soit par virement bancaire</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 5 - Retard de paiement</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    En cas de défaut de paiement total ou partiel des marchandises livrées au jour de la réception, l'acheteur doit verser à la société GREDECO une pénalité de retard égale à trois fois le taux de l'intérêt légal. Le taux de l'intérêt légal retenu est celui en vigueur au jour de la livraison des marchandises. Cette pénalité est calculée sur le montant TTC de la somme restant due, et court à compter de la date d'échéance du prix sans qu'aucune mise en demeure préalable ne soit nécessaire.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 6 - Clause résolutoire</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    Si dans les quinze jours qui suivent la mise en œuvre de la clause « Retard de paiement », l'acheteur ne s'est pas acquitté des sommes restant dues, la vente sera résolue de plein droit et pourra ouvrir droit à l'allocation de dommages et intérêts au profit de la société GREDECO.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 7 - Clause de réserve de propriété</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    La société GREDECO conserve la propriété des biens vendus jusqu'au paiement intégral du prix, en principal et accessoires. À ce titre, si l'acheteur fait l'objet d'un redressement ou d'une liquidation judiciaire, la société GREDECO se réserve le droit de revendiquer, dans le cadre de la procédure collective, les marchandises vendues et restées impayées.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 8 - Clause de compétence territoriale</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    Tout litige relatif à l'interprétation et à l'exécution des présentes conditions générales de vente est soumis au droit français. À défaut de résolution amiable, le litige sera porté devant le Tribunal de Commerce de Paris.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 9 - Force majeure</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    La responsabilité de GREDECO ne pourra pas être mise en œuvre si la non-exécution ou le retard dans l'exécution de l'une de ses obligations découle d'un cas de force majeure. À ce titre, la force majeure s'entend de tout événement extérieur, imprévisible et irrésistible au sens de l'article 1148 du Code civil.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">Article 10 - Acceptation du client</h3>
-                  <p className="text-gray-700 leading-relaxed">
-                    Les présentes conditions générales de vente constituent le socle de la négociation commerciale et sont systématiquement adressées ou remises à chaque acheteur pour lui permettre de passer commande. Toute commande passée constitue une acceptation sans réserve par l'acheteur des présentes conditions générales de vente.
-                  </p>
-                </div>
+                {t.termsAndConditions.map((article, articleIndex) => (
+                  <div key={`article-${articleIndex}`}>
+                    <h3 className="font-bold text-gray-900 mb-1.5">{article.title}</h3>
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      {article.text}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
