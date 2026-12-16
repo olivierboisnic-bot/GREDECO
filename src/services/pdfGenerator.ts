@@ -457,13 +457,13 @@ export async function generateQuotationPDF(quotation: Quotation, items: Quotatio
     const designRows: Array<[string, string | string[]]> = [];
 
     if (quotation.product_description?.trim()) {
-      designRows.push(['Produit:', quotation.product_description.trim()]);
+      designRows.push([t.product, quotation.product_description.trim()]);
     }
     if (quotation.study_objectives?.trim()) {
       designRows.push([t.studyObjectives, quotation.study_objectives.trim()]);
     }
     if (quotation.methodology?.trim()) {
-      designRows.push(['Méthodologie:', quotation.methodology.trim()]);
+      designRows.push([t.methodology, quotation.methodology.trim()]);
     }
     if (quotation.number_of_volunteers && quotation.number_of_volunteers > 0) {
       designRows.push([
@@ -472,7 +472,7 @@ export async function generateQuotationPDF(quotation: Quotation, items: Quotatio
       ]);
     }
     if (isExVivo && quotation.number_of_conditions && quotation.number_of_conditions > 0) {
-      designRows.push(['Nombre de Conditions:', quotation.number_of_conditions.toString()]);
+      designRows.push([t.numberOfConditions, quotation.number_of_conditions.toString()]);
     }
     if (quotation.inclusion_criteria?.trim()) {
       designRows.push([t.inclusionCriteria, formatCriteriaLines(quotation.inclusion_criteria)]);

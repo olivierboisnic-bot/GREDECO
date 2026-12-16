@@ -26,6 +26,9 @@ interface Translations {
   totalInclTax: string;
   discount: string;
   totalAfterDiscount: string;
+  product: string;
+  methodology: string;
+  numberOfConditions: string;
   taxCreditText: string;
   agreementForApproval: string;
   investigatorSignature: string;
@@ -64,6 +67,9 @@ export const translations: Record<Language, Translations> = {
     totalInclTax: 'Total TTC',
     discount: 'Remise',
     totalAfterDiscount: 'Total HT après remise',
+    product: 'Produit:',
+    methodology: 'Méthodologie:',
+    numberOfConditions: 'Nombre de Conditions:',
     taxCreditText: 'GREDECO a reçu l\'agrément en ce qui concerne le crédit d\'impôt en faveur de la recherche de 2027 à 2031',
     agreementForApproval: 'Bon pour accord',
     investigatorSignature: 'Signature Investigateur',
@@ -141,6 +147,9 @@ export const translations: Record<Language, Translations> = {
     totalInclTax: 'Total Incl. VAT',
     discount: 'Discount',
     totalAfterDiscount: 'Total Excl. VAT after discount',
+    product: 'Product:',
+    methodology: 'Methodology:',
+    numberOfConditions: 'Number of Conditions:',
     taxCreditText: 'GREDECO has received accreditation for the research tax credit from 2027 to 2031',
     agreementForApproval: 'Approved',
     investigatorSignature: 'Investigator Signature',

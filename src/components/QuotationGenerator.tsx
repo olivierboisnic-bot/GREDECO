@@ -86,7 +86,6 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
   const [loadedItemKeys, setLoadedItemKeys] = useState<Set<string>>(new Set());
   const [isLoadingQuotation, setIsLoadingQuotation] = useState(false);
   const [hasLoadedQuotation, setHasLoadedQuotation] = useState(false);
-  const [selectedLanguages, setSelectedLanguages] = useState<Set<string>>(new Set(['FR']));
   const [customItemOrder, setCustomItemOrder] = useState<string[]>([]);
   const studyDesignRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef(items);
@@ -2513,18 +2512,6 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
     manualTimepointsByItemKeyRef.current = new Map();
   };
 
-  const toggleLanguage = (lang: string) => {
-    const newLanguages = new Set(selectedLanguages);
-    if (newLanguages.has(lang)) {
-      if (newLanguages.size > 1) {
-        newLanguages.delete(lang);
-      }
-    } else {
-      newLanguages.add(lang);
-    }
-    setSelectedLanguages(newLanguages);
-  };
-
   const handleImportExcel = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -2818,13 +2805,13 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
     }
   };
 
+  // La sélection des services suit la langue du PDF : devis en anglais →
+  // services EN uniquement, devis en français → services FR uniquement.
+  // Les services sans langue renseignée restent visibles dans les deux cas.
   const filteredServices = services.filter(service => {
-    if (selectedLanguages.size === 0) return true;
     const serviceLangues = (service.langues || '').toUpperCase();
     if (!serviceLangues) return true;
-    return Array.from(selectedLanguages).some(lang =>
-      serviceLangues.includes(lang)
-    );
+    return serviceLangues.includes(pdfLanguage.toUpperCase());
   });
 
   return (
@@ -2846,32 +2833,6 @@ export default function QuotationGenerator({ onQuotationCreated, editingQuotatio
               Annuler
             </button>
           )}
-        </div>
-
-        <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Filtrer les services par langue
-          </label>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedLanguages.has('FR')}
-                onChange={() => toggleLanguage('FR')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <span className="text-sm font-medium text-gray-700">Français (FR)</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedLanguages.has('EN')}
-                onChange={() => toggleLanguage('EN')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <span className="text-sm font-medium text-gray-700">English (EN)</span>
-            </label>
-          </div>
         </div>
 
         <div className="mb-4 p-4 bg-gradient-to-br from-green-50 to-blue-50 border border-green-300 rounded-lg shadow-md">
